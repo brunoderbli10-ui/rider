@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RIDER — ficha de RPG com estética de vila, inventário e diário de sessão.">
+  <title>RIDER — Ficha de Aventura</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-tree" id="brand-tree" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>RIDER</h1>
+          <p>ficha de aventura</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Seções da ficha" aria-orientation="vertical">
+        <button class="tab is-active" id="tab-character" role="tab" aria-selected="true" aria-controls="panel-character" data-tab="character" tabindex="0">
+          <span class="tab-icon" data-icon="helmet" aria-hidden="true"></span>
+          <span>Personagem</span>
+        </button>
+        <button class="tab" id="tab-inventory" role="tab" aria-selected="false" aria-controls="panel-inventory" data-tab="inventory" tabindex="-1">
+          <span class="tab-icon" data-icon="backpack" aria-hidden="true"></span>
+          <span>Inventário</span>
+        </button>
+        <button class="tab" id="tab-map" role="tab" aria-selected="false" aria-controls="panel-map" data-tab="map" tabindex="-1">
+          <span class="tab-icon" data-icon="map" aria-hidden="true"></span>
+          <span>Mapa &amp; Diário</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="save-status" id="save-status" data-mode="saved">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span class="save-text">Salvo automaticamente</span>
+        </div>
+        <button class="btn btn-copper btn-block" id="btn-save">Salvar ficha</button>
+        <div class="sidebar-tools">
+          <button class="btn btn-wood btn-small" id="btn-export">Exportar</button>
+          <button class="btn btn-wood btn-small" id="btn-import">Importar</button>
+          <button class="btn btn-wood btn-small" id="btn-new">Nova</button>
+        </div>
+        <input type="file" id="file-import" accept="application/json,.json" hidden>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- PERSONAGEM -->
+      <section class="panel is-active" id="panel-character" role="tabpanel" aria-labelledby="tab-character" data-panel="character">
+        <header class="panel-head">
+          <div>
+            <h2>Personagem</h2>
+            <p class="panel-sub">Sua identidade na vila de Ribeirão Claro.</p>
+          </div>
+          <div class="level-badge" id="level-badge">Nv 1</div>
+        </header>
+
+        <div class="character-grid">
+          <article class="card identity-card">
+            <div class="portrait-frame">
+              <div class="portrait" id="portrait" role="img" aria-label="Retrato do personagem" title="Clique para editar o avatar">
+                <span class="portrait-sky" aria-hidden="true"></span>
+                <span class="portrait-sprite" id="portrait-sprite" aria-hidden="true"></span>
+                <span class="portrait-ground" aria-hidden="true"></span>
+              </div>
+              <button type="button" class="portrait-edit" id="btn-edit-avatar" aria-label="Editar avatar">
+                <span aria-hidden="true">✎</span> Editar
+              </button>
+              <span class="portrait-tag" id="portrait-tag">Aventureiro</span>
+            </div>
+            <div class="identity-fields">
+              <label class="field field-wide">
+                <span>Nome</span>
+                <input id="char-name" type="text" maxlength="32" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="field">
+                <span>Classe</span>
+                <select id="char-class"></select>
+              </label>
+              <label class="field">
+                <span>Raça</span>
+                <select id="char-race"></select>
+              </label>
+              <label class="field field-level">
+                <span>Nível</span>
+                <input id="char-level" type="number" min="1" max="20" inputmode="numeric">
+              </label>
+              <div class="field">
+                <span>Proficiência</span>
+                <div class="static-value" id="char-prof">+2</div>
+              </div>
+            </div>
+            <p class="identity-quote">Nem toda trilha leva a um tesouro. Algumas levam a casa.</p>
+          </article>
+
+          <article class="card bars-card">
+            <div class="bar-block">
+              <div class="bar-head">
+                <span class="bar-title">Pontos de Vida</span>
+                <span class="bar-value" id="hp-value">0 / 0</span>
+              </div>
+              <div class="bar bar-hp" id="hp-bar" role="progressbar" aria-label="Pontos de vida" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+                <div class="bar-fill" id="hp-fill"></div>
+                <div class="bar-ticks" aria-hidden="true"></div>
+              </div>
+              <div class="bar-controls">
+                <button type="button" class="btn btn-wood btn-tiny" data-hp-step="-1" title="−1 (Shift: −5)" aria-label="Perder 1 de vida">−</button>
+                <button type="button" class="btn btn-wood btn-tiny" data-hp-step="1" title="+1 (Shift: +5)" aria-label="Ganhar 1 de vida">+</button>
+                <label class="mini-field">
+                  <span>Máx</span>
+                  <input id="char-hp-max" type="number" min="1" max="999" inputmode="numeric">
+                </label>
+              </div>
+            </div>
+
+            <div class="bar-block">
+              <div class="bar-head">
+                <span class="bar-title">Experiência</span>
+                <span class="bar-value" id="xp-value">0 / 0</span>
+              </div>
+              <div class="bar bar-xp" id="xp-bar" role="progressbar" aria-label="Experiência" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0">
+                <div class="bar-fill" id="xp-fill"></div>
+                <div class="bar-ticks" aria-hidden="true"></div>
+              </div>
+              <div class="bar-controls">
+                <span class="bar-hint" id="xp-hint">0 XP para o próximo nível</span>
+                <button type="button" class="btn btn-copper btn-tiny" id="btn-add-xp" title="Shift: +100 XP">+25 XP</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card stats-card">
+            <div class="card-head">
+              <h3>Atributos</h3>
+              <span class="card-hint">base 10 + raça + classe + livre</span>
+            </div>
+            <div class="stats-grid" id="stats-grid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- INVENTÁRIO -->
+      <section class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" data-panel="inventory" hidden>
+        <header class="panel-head">
+          <div>
+            <h2>Inventário</h2>
+            <p class="panel-sub">O que você carrega para a próxima expedição.</p>
+          </div>
+          <div class="coins" aria-label="Moedas">
+            <span class="coin-icon" data-icon="coin" aria-hidden="true"></span>
+            <button type="button" class="coin-btn" data-coin-step="-1" aria-label="Menos 1 moeda">−</button>
+            <input id="coin-count" type="number" min="0" max="999999" inputmode="numeric" aria-label="Quantidade de moedas">
+            <button type="button" class="coin-btn" data-coin-step="1" aria-label="Mais 1 moeda">+</button>
+          </div>
+        </header>
+
+        <article class="card inventory-card">
+          <div class="card-head inventory-head">
+            <div class="inventory-title">
+              <h3>Mochila</h3>
+              <span class="card-hint" id="inventory-count">0/24</span>
+            </div>
+            <button type="button" class="btn btn-copper btn-small" id="btn-add-item">+ Adicionar item</button>
+          </div>
+          <div class="slots" id="slots"></div>
+          <p class="inventory-hint">Clique em um item para editar nome, raridade e descrição. Passe o mouse para ver os detalhes.</p>
+          <div class="rarity-legend" id="rarity-legend" aria-label="Legenda de raridade dos itens"></div>
+        </article>
+      </section>
+
+      <!-- MAPA E DIÁRIO -->
+      <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map" data-panel="map" hidden>
+        <header class="panel-head">
+          <div>
+            <h2>Mapa &amp; Diário</h2>
+            <p class="panel-sub">Explore a vila e registre o que aconteceu na sessão.</p>
+          </div>
+          <div class="progress-chip" id="quest-progress">0/0 missões</div>
+        </header>
+
+        <div class="map-grid">
+          <article class="card map-card">
+            <div class="card-head">
+              <h3>Mapa da Vila</h3>
+              <span class="card-hint">clique em um local</span>
+            </div>
+            <div class="village-map">
+              <svg class="map-art" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <pattern id="map-grid" width="5" height="5" patternUnits="userSpaceOnUse">
+                    <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(101,69,32,.14)" stroke-width=".35"/>
+                  </pattern>
+                </defs>
+                <rect width="100" height="75" fill="url(#map-grid)"/>
+                <path class="map-river" d="M -6 18 C 14 22, 17 39, 31 43 S 54 39, 61 55 S 77 72, 106 70"/>
+                <path class="map-road" d="M 8 62 L 31 72 L 50 52 L 76 34 L 90 24"/>
+                <path class="map-road" d="M 31 72 L 23 30 M 50 52 L 55 17 M 76 34 L 82 72"/>
+                <g class="map-trees">
+                  <path d="M 68 12 l 3 -5 l 3 5 z M 73 15 l 3 -5 l 3 5 z M 64 17 l 3 -5 l 3 5 z"/>
+                  <path d="M 8 36 l 3 -5 l 3 5 z M 13 39 l 3 -5 l 3 5 z"/>
+                  <path d="M 88 55 l 3 -5 l 3 5 z M 93 58 l 3 -5 l 3 5 z"/>
+                  <path d="M 44 66 l 3 -5 l 3 5 z M 49 69 l 3 -5 l 3 5 z"/>
+                </g>
+              </svg>
+              <div class="map-pins" id="map-pins"></div>
+            </div>
+            <div class="location-detail" id="location-detail"></div>
+          </article>
+
+          <article class="card journal-card">
+            <div class="card-head">
+              <h3>Diário</h3>
+              <span class="card-hint" id="journal-date">hoje</span>
+            </div>
+            <div class="quests" id="quests"></div>
+            <form class="quest-add" id="quest-form">
+              <input id="quest-input" type="text" maxlength="120" placeholder="Nova missão..." autocomplete="off">
+              <button type="submit" class="btn btn-copper btn-tiny" aria-label="Adicionar missão">+</button>
+            </form>
+            <label class="notes-field">
+              <span>Anotações da sessão</span>
+              <textarea id="journal-notes" rows="7" maxlength="4000" placeholder="O que aconteceu hoje?"></textarea>
+            </label>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="item-tooltip" id="item-tooltip" role="tooltip" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="modal" id="item-dialog">
+    <form class="modal-card" id="item-form" novalidate>
+      <header class="modal-head">
+        <h3 id="item-dialog-title">Novo item</h3>
+        <button type="button" class="modal-close" data-close aria-label="Fechar">×</button>
+      </header>
+      <div class="modal-body">
+        <label class="field field-wide">
+          <span>Nome</span>
+          <input id="item-name" type="text" maxlength="40" required autocomplete="off" placeholder="Ex.: Poção de Cura">
+        </label>
+        <label class="field">
+          <span>Raridade</span>
+          <select id="item-rarity"></select>
+        </label>
+        <label class="field">
+          <span>Ícone</span>
+          <select id="item-icon"></select>
+        </label>
+        <label class="field">
+          <span>Quantidade</span>
+          <input id="item-qty" type="number" min="1" max="99" inputmode="numeric">
+        </label>
+        <label class="field field-wide">
+          <span>Descrição</span>
+          <textarea id="item-desc" rows="3" maxlength="200" placeholder="Para que serve este item?"></textarea>
+        </label>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-danger btn-small" id="item-remove" hidden>Remover</button>
+        <span class="modal-spacer"></span>
+        <button type="button" class="btn btn-ghost btn-small" data-close>Cancelar</button>
+        <button type="submit" class="btn btn-copper btn-small">Salvar item</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal avatar-modal" id="avatar-dialog">
+    <form class="modal-card avatar-card" id="avatar-form" novalidate>
+      <header class="modal-head">
+        <h3>Editor de avatar</h3>
+        <button type="button" class="modal-close" data-avatar-close aria-label="Fechar">×</button>
+      </header>
+
+      <div class="avatar-body">
+        <div class="avatar-stage">
+          <div class="avatar-board" id="avatar-board" role="group" tabindex="0"
+            aria-label="Grade de pixels do avatar. Use as setas para mover e Enter ou Espaço para pintar.">
+            <div class="avatar-guide" id="avatar-guide" aria-hidden="true"></div>
+            <div class="avatar-grid" id="avatar-grid" aria-hidden="true"></div>
+            <div class="avatar-cursor" id="avatar-cursor" aria-hidden="true"></div>
+          </div>
+          <div class="avatar-stage-foot">
+            <span class="avatar-position" id="avatar-position" aria-live="polite">Linha 1, coluna 1</span>
+            <label class="avatar-guide-toggle">
+              <input type="checkbox" id="avatar-guide-toggle" checked>
+              <span>Ver modelo</span>
+            </label>
+          </div>
+        </div>
+
+        <aside class="avatar-side">
+          <div class="avatar-tools" role="toolbar" aria-label="Ferramentas de pintura">
+            <button type="button" class="tool-btn is-active" data-avatar-tool="pencil" aria-pressed="true" title="Lápis (P)">Lápis</button>
+            <button type="button" class="tool-btn" data-avatar-tool="eraser" aria-pressed="false" title="Borracha (E)">Borracha</button>
+            <button type="button" class="tool-btn" data-avatar-tool="fill" aria-pressed="false" title="Balde de tinta (G)">Balde</button>
+            <button type="button" class="tool-btn" data-avatar-tool="picker" aria-pressed="false" title="Conta-gotas (I)">Conta-gotas</button>
+          </div>
+
+          <div class="avatar-history">
+            <button type="button" class="btn btn-wood btn-tiny" id="avatar-undo" disabled>Desfazer</button>
+            <button type="button" class="btn btn-wood btn-tiny" id="avatar-redo" disabled>Refazer</button>
+            <button type="button" class="btn btn-ghost btn-tiny" id="avatar-clear">Limpar</button>
+            <button type="button" class="btn btn-ghost btn-tiny" id="avatar-reset">Modelo</button>
+          </div>
+
+          <div class="avatar-palette" id="avatar-palette"></div>
+
+          <div class="avatar-section">
+            <span class="avatar-section-label">Recentes</span>
+            <div class="avatar-recent" id="avatar-recent"></div>
+          </div>
+
+          <div class="avatar-section">
+            <span class="avatar-section-label">Cor personalizada</span>
+            <div class="avatar-custom">
+              <input type="color" id="avatar-color" value="#33705a" aria-label="Escolher cor personalizada">
+              <input type="text" id="avatar-hex" value="#33705A" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código hexadecimal da cor">
+            </div>
+          </div>
+
+          <div class="avatar-section avatar-preview-wrap">
+            <span class="avatar-section-label">Prévia</span>
+            <div class="avatar-preview"><span id="avatar-preview"></span></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="modal-foot">
+        <span class="avatar-hint" id="avatar-hint">Clique ou arraste para pintar.</span>
+        <span class="modal-spacer"></span>
+        <button type="button" class="btn btn-ghost btn-small" data-avatar-close>Cancelar</button>
+        <button type="submit" class="btn btn-copper btn-small">Salvar avatar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
